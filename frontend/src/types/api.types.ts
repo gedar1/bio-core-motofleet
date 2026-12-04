@@ -11,7 +11,12 @@ export type ErrandStatus =
   | "recogido"
   | "entregado"
   | "cancelado";
-export type ErrandType = "transporte_objetos" | "compra" | "tramite";
+export type ErrandType =
+  | "transporte_objetos"
+  | "compra"
+  | "tramite"
+  | "viaje"
+  | "trip";
 export type PaymentMethod = "efectivo" | "transferencia";
 
 export interface PaginatedResult<T> {

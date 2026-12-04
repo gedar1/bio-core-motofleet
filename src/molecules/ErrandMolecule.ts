@@ -18,7 +18,7 @@ import {
 } from "../domains/errors.js";
 import type { RoutingProvider } from "../domains/errands/RoutingProvider.js";
 
-export type ErrandType = "object_transport" | "purchase" | "errand";
+export type ErrandType = "object_transport" | "purchase" | "errand" | "trip";
 
 /**
  * Generates a random 4-digit PIN for delivery verification.
@@ -32,6 +32,7 @@ function generatePin(): string {
 
 export interface CreateErrandInput {
   type: ErrandType;
+  passenger_phone?: string;
   description: string;
   /** Confirmed human-readable label shown to the rider. */
   origin_address: string;
@@ -89,6 +90,7 @@ export interface Errand {
   user_id: string;
   rider_id: string | null;
   type: ErrandType;
+  passenger_phone: string | null;
   description: string;
   origin_address: string;
   origin_address_input: string | null;
@@ -161,6 +163,14 @@ export class ErrandMolecule implements IMolecule {
     if (!user) throw new NotFoundError("User", userId);
     if (user.status !== "active") {
       throw new BusinessRuleViolation("User account is not active");
+    }
+    if (
+      data.type === "trip" &&
+      !/^\d{7,15}$/.test(data.passenger_phone ?? "")
+    ) {
+      throw new ValidationError(
+        "Passenger phone must contain only digits with length between 7 and 15",
+      );
     }
     if (data.description.length > 500) {
       throw new ValidationError("Description must be at most 500 characters");
@@ -272,7 +282,7 @@ export class ErrandMolecule implements IMolecule {
       this.db
         .prepare(
           `INSERT INTO errands (
-             id, user_id, rider_id, type, description,
+             id, user_id, rider_id, type, passenger_phone, description,
              origin_address, origin_address_input, origin_address_resolved,
              origin_lat, origin_lng, origin_exact_lat, origin_exact_lng,
              origin_routable_lat, origin_routable_lng, origin_instructions,
@@ -288,7 +298,7 @@ export class ErrandMolecule implements IMolecule {
              status, payment_method, pin, requested_at, created_at, updated_at
            )
            VALUES (
-             @id, @userId, NULL, @type, @description,
+             @id, @userId, NULL, @type, @passengerPhone, @description,
              @originAddress, @originAddressInput, @originAddressResolved,
              @originRoutableLat, @originRoutableLng, @originExactLat, @originExactLng,
              @originRoutableLat, @originRoutableLng, @originInstructions,
@@ -308,6 +318,7 @@ export class ErrandMolecule implements IMolecule {
           id,
           userId,
           type: data.type,
+          passengerPhone: data.type === "trip" ? data.passenger_phone : null,
           description: data.description,
           originAddress,
           originAddressInput,
@@ -736,7 +747,7 @@ export class ErrandMolecule implements IMolecule {
     // The pin should only be visible to the user (owner) and the assigned rider
     return this.db
       .prepare(
-        "SELECT id, user_id, rider_id, type, description, origin_address, origin_address_input, origin_address_resolved, origin_lat, origin_lng, origin_exact_lat, origin_exact_lng, origin_routable_lat, origin_routable_lng, origin_instructions, origin_confirmed, destination_address, destination_address_input, destination_address_resolved, destination_lat, destination_lng, destination_exact_lat, destination_exact_lng, destination_routable_lat, destination_routable_lng, destination_instructions, destination_confirmed, estimated_distance, fare, platform_commission, rider_earnings, fare_cop, platform_commission_cop, rider_earnings_cop, status, payment_method, NULL as pin, cancellation_reason, requested_at, accepted_at, picked_up_at, delivered_at, cancelled_at, created_at, updated_at FROM errands WHERE status = 'requested' ORDER BY requested_at DESC",
+        "SELECT id, user_id, rider_id, type, passenger_phone, description, origin_address, origin_address_input, origin_address_resolved, origin_lat, origin_lng, origin_exact_lat, origin_exact_lng, origin_routable_lat, origin_routable_lng, origin_instructions, origin_confirmed, destination_address, destination_address_input, destination_address_resolved, destination_lat, destination_lng, destination_exact_lat, destination_exact_lng, destination_routable_lat, destination_routable_lng, destination_instructions, destination_confirmed, estimated_distance, fare, platform_commission, rider_earnings, fare_cop, platform_commission_cop, rider_earnings_cop, status, payment_method, NULL as pin, cancellation_reason, requested_at, accepted_at, picked_up_at, delivered_at, cancelled_at, created_at, updated_at FROM errands WHERE status = 'requested' ORDER BY requested_at DESC",
       )
       .all() as Errand[];
   }

@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { latitudeSchema, longitudeSchema } from "./base.schemas.js";
+import {
+  latitudeSchema,
+  longitudeSchema,
+  phoneSchema,
+} from "./base.schemas.js";
 
 export const routeCoordinatesSchema = z.object({
   latitude: latitudeSchema,
@@ -12,9 +16,9 @@ export const routeEstimateRequestSchema = z.object({
 });
 
 export const quoteErrandRequestSchema = routeEstimateRequestSchema.extend({
-  type: z.enum(["object_transport", "purchase", "errand"], {
+  type: z.enum(["object_transport", "purchase", "errand", "trip"], {
     errorMap: () => ({
-      message: "Type must be object_transport, purchase or errand",
+      message: "Type must be object_transport, purchase, errand or trip",
     }),
   }),
   // Exact pins determine municipal coverage; origin/destination remain routable.
@@ -30,9 +34,9 @@ const optionalLongitudeSchema = longitudeSchema.optional();
 
 export const createErrandSchema = z
   .object({
-    type: z.enum(["object_transport", "purchase", "errand"], {
+    type: z.enum(["object_transport", "purchase", "errand", "trip"], {
       errorMap: () => ({
-        message: "Type must be object_transport, purchase or errand",
+        message: "Type must be object_transport, purchase, errand or trip",
       }),
     }),
     description: z.string().trim().max(500).optional().default(""),
@@ -65,8 +69,31 @@ export const createErrandSchema = z
         message: "Payment method must be cash or transfer",
       }),
     }),
+    passenger_phone: z.string().optional(),
   })
   .superRefine((data, context) => {
+    if (data.type === "trip") {
+      if (data.passenger_phone === undefined) {
+        context.addIssue({
+          code: z.ZodIssueCode.too_small,
+          minimum: 1,
+          type: "string",
+          inclusive: true,
+          message: "Passenger phone is required for trips",
+          path: ["passenger_phone"],
+        });
+      } else {
+        const phoneResult = phoneSchema.safeParse(data.passenger_phone);
+        if (!phoneResult.success) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: phoneResult.error.issues[0]?.message ?? "Invalid phone",
+            path: ["passenger_phone"],
+          });
+        }
+      }
+    }
+
     const pairs = [
       {
         label: "Origin exact coordinates",

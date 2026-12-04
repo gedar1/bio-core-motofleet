@@ -1,6 +1,7 @@
 export interface Errand {
   id: string;
   type: string;
+  passenger_phone: string | null;
   description: string;
   origin_address: string;
   origin_address_input: string | null;

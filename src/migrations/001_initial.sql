@@ -103,7 +103,7 @@ CREATE TABLE rental_payments (
 -- Pricing rules
 CREATE TABLE pricing_rules (
   id TEXT PRIMARY KEY,
-  errand_type TEXT NOT NULL CHECK(errand_type IN ('object_transport','purchase','errand')),
+  errand_type TEXT NOT NULL CHECK(errand_type IN ('object_transport','purchase','errand','trip')),
   base_rate REAL NOT NULL CHECK(base_rate BETWEEN 0.01 AND 999999.99),
   rate_per_km REAL NOT NULL CHECK(rate_per_km BETWEEN 0.00 AND 9999.99),
   commission_percentage REAL NOT NULL CHECK(commission_percentage BETWEEN 1.00 AND 50.00),
@@ -117,7 +117,7 @@ CREATE TABLE errands (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
   rider_id TEXT REFERENCES riders(id),
-  type TEXT NOT NULL CHECK(type IN ('object_transport','purchase','errand')),
+  type TEXT NOT NULL CHECK(type IN ('object_transport','purchase','errand','trip')),
   description TEXT NOT NULL,
   origin_address TEXT NOT NULL,
   origin_lat REAL,

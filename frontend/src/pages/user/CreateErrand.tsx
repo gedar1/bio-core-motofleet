@@ -11,6 +11,7 @@ import type { ErrandQuoteResponse } from "../../types/api";
 import { QuotePrice } from "./components/QuotePrice";
 import { CreateErrandFormPanel } from "./createErrand/CreateErrandFormPanel";
 import { CreateErrandSuccess } from "./createErrand/CreateErrandSuccess";
+import { normalizePhone } from "../../validation/inputRules";
 import type { CreateErrandForm } from "./createErrand/types";
 
 const toRoutingCoordinates = (location: RouteLocation) => ({
@@ -39,6 +40,7 @@ export const CreateErrand: React.FC = () => {
   const [form, setForm] = useState<CreateErrandForm>({
     type: "object_transport",
     description: "",
+    passenger_phone: "",
     payment_method: "cash",
   });
   const [createdPin, setCreatedPin] = useState<string | null>(null);
@@ -192,12 +194,23 @@ export const CreateErrand: React.FC = () => {
       return;
     }
 
+    if (form.type === "trip") {
+      const passengerPhone = normalizePhone(form.passenger_phone);
+      if (!/^\d{7,15}$/.test(passengerPhone)) {
+        setError("Ingresa un teléfono del pasajero válido (7 a 15 dígitos).");
+        return;
+      }
+    }
     setLoading(true);
     try {
       const originCoordinates = toRoutingCoordinates(route.origin);
       const destinationCoordinates = toRoutingCoordinates(route.destination);
+      const { passenger_phone, ...errandForm } = form;
       const errand = (await create({
-        ...form,
+        ...errandForm,
+        ...(form.type === "trip"
+          ? { passenger_phone: normalizePhone(passenger_phone) }
+          : {}),
         origin_address: route.origin.address,
         origin_address_input: route.origin.inputAddress,
         origin_address_resolved: route.origin.resolvedAddress,
@@ -281,6 +294,7 @@ export const CreateErrand: React.FC = () => {
                 loading={loading}
                 onTypeChange={handleChange("type")}
                 onDescriptionChange={handleChange("description")}
+                onPassengerPhoneChange={handleChange("passenger_phone")}
                 onPaymentMethodChange={handleChange("payment_method")}
               />
             </div>

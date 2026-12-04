@@ -97,7 +97,12 @@ try {
         SELECT 1 FROM pricing_rules WHERE errand_type = ? AND active = 1
       )
     `);
-    for (const errandType of ["object_transport", "purchase", "errand"]) {
+    for (const errandType of [
+      "object_transport",
+      "purchase",
+      "errand",
+      "trip",
+    ]) {
       outcomes[`pricing:${errandType}`] =
         insertPricingRule.run(uuidv4(), errandType, errandType).changes === 1
           ? "created"

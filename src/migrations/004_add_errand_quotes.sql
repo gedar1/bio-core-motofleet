@@ -2,7 +2,7 @@
 CREATE TABLE errand_quotes (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
-  errand_type TEXT NOT NULL CHECK(errand_type IN ('object_transport', 'purchase', 'errand')),
+  errand_type TEXT NOT NULL CHECK(errand_type IN ('object_transport', 'purchase', 'errand', 'trip')),
   origin_lat REAL NOT NULL CHECK(origin_lat BETWEEN -90 AND 90),
   origin_lng REAL NOT NULL CHECK(origin_lng BETWEEN -180 AND 180),
   destination_lat REAL NOT NULL CHECK(destination_lat BETWEEN -90 AND 90),

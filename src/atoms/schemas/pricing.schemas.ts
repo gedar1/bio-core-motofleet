@@ -16,9 +16,9 @@ const commissionSchema = z
   .max(50, "Commission must be at most 50%");
 
 const pricingRuleFieldsSchema = z.object({
-  errand_type: z.enum(["object_transport", "purchase", "errand"], {
+  errand_type: z.enum(["object_transport", "purchase", "errand", "trip"], {
     errorMap: () => ({
-      message: "Errand type must be object_transport, purchase or errand",
+      message: "Errand type must be object_transport, purchase, errand or trip",
     }),
   }),
   base_rate: copAmountSchema("Base rate", 1),
