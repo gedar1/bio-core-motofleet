@@ -47,10 +47,12 @@ export { default as sunLight } from "./sunLight.svg";
 // Domain-specific icons
 export { default as motorcycle } from "./motorcycle.svg";
 export { default as motorbikeDark } from "./motorbikeDark.svg";
+export { default as motorbike } from "./motorbike.svg";
 export { default as motorbikeLight } from "./motorbikeLight.svg";
 export { default as image } from "./image.svg";
 export { default as package_dark } from "./package_dark.svg";
 export { default as package_light } from "./package_light.svg";
+export { default as package_check_primary } from "./package_check_primary.svg";
 export { default as phone } from "./phone.svg";
 export { default as wallet } from "./wallet.svg";
 export { default as wallet_minimal } from "./wallet_minimal.svg";

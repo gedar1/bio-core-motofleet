@@ -99,7 +99,7 @@ const backendMessageRules: readonly BackendMessageRule[] = [
     message: es.errors.validation.commission,
   },
   {
-    pattern: /errand type must be object_transport, purchase or errand/i,
+    pattern: /errand type must be object_transport, purchase, errand or trip/i,
     message: es.errors.validation.errandType,
   },
   {

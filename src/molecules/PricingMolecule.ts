@@ -5,7 +5,7 @@ import type { IMolecule } from "./IMolecule.js";
 import { ValidationError, NotFoundError } from "../domains/errors.js";
 import { getCurrentUtcTimestamp } from "../atoms/dateUtils.js";
 
-export type ErrandType = "object_transport" | "purchase" | "errand";
+export type ErrandType = "object_transport" | "purchase" | "errand" | "trip";
 
 export interface CreatePricingRuleInput {
   errand_type: ErrandType;
@@ -87,10 +87,15 @@ export class PricingMolecule implements IMolecule {
   ) {}
 
   create(data: CreatePricingRuleInput): PricingRule {
-    const validTypes: ErrandType[] = ["object_transport", "purchase", "errand"];
+    const validTypes: ErrandType[] = [
+      "object_transport",
+      "purchase",
+      "errand",
+      "trip",
+    ];
     if (!validTypes.includes(data.errand_type)) {
       throw new ValidationError(
-        "Errand type must be object_transport, purchase or errand",
+        "Errand type must be object_transport, purchase, errand or trip",
       );
     }
 
