@@ -100,8 +100,9 @@
   position: absolute;
   z-index: 4;
   right: 0;
-  bottom: 0;
+  /* bottom: 0; */
   left: 0;
+  top: 20px;
   display: flex;
   max-height: 60%;
   flex-direction: column;
@@ -490,7 +491,7 @@
   }
 
   .route-picker-mapbox--mobile .route-picker-mapbox-overlay {
-    max-height: 48% !important;
+    min-height: 280px !important;
   }
 
   .route-picker-mapbox--mobile
@@ -498,6 +499,6 @@
     bottom: 0 !important;
     left: 0 !important;
     width: auto !important;
-    max-height: 70% !important;
+    min-height: 280px !important;
   }
 }

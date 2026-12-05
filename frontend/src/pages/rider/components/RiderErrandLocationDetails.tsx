@@ -49,6 +49,11 @@ export const RiderErrandLocationDetails = ({
     <p className="font-body text-body-md text-ink mt-xs">
       {errand.description}
     </p>
+    {errand.type === "trip" && errand.passenger_phone && (
+      <p className="font-body text-body-sm text-ink mt-xs">
+        <strong>Teléfono del pasajero:</strong> {errand.passenger_phone}
+      </p>
+    )}
     <div className="font-body text-body-sm text-slate mt-xs">
       <p>
         <strong>Recogida:</strong> {errand.origin_address}

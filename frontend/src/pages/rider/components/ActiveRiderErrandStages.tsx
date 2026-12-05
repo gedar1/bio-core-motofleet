@@ -98,6 +98,11 @@ export const ActiveRiderErrandStages = ({
         <span className="rounded-full border border-hairline px-sm py-xxs caption text-ink">
           {t.rider.earn}: ${errand.rider_earnings}
         </span>
+        {errand.type === "trip" && errand.passenger_phone && (
+          <span className="rounded-full border border-hairline px-sm py-xxs caption text-ink">
+            Teléfono del pasajero: {errand.passenger_phone}
+          </span>
+        )}
         {errand.pin && (
           <span className="rounded-full border border-warning-200 bg-warning-50 px-sm py-xxs caption font-semibold text-warning-800">
             {t.rider.verificationPin}: {errand.pin}

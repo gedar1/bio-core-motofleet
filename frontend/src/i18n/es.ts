@@ -99,11 +99,16 @@ export const es = {
   // User pages
   user: {
     createErrandTitle: "Crear Favor",
+    serviceCategory: "Elige servicio",
+    send: "Enviar",
     type: "Tipo",
-    objectTransport: "Envío de Objetos",
+    objectTransport: "Envío",
     purchase: "Compra",
     errand: "Trámite",
+    trip: "Viaje",
+    tripDescription: "A donde vas?",
     description: "Descripción (opcional)",
+    passengerPhone: "Teléfono del pasajero",
     descPlaceholder: "Agrega detalles para el rider (opcional)",
     originAddress: "Punto de Recogida",
     destAddress: "Punto de Entrega",
@@ -215,6 +220,7 @@ export const es = {
     objectTransport: "Envío de Objetos",
     purchase: "Compra",
     errand: "Trámite",
+    trip: "Viaje",
     baseRate: "Tarifa Base",
     ratePerKm: "Tarifa por Km",
     commissionPercentage: "Porcentaje de Comisión",
@@ -348,6 +354,7 @@ export const statusLabels: Record<string, string> = {
   object_transport: "Envío de Objetos",
   purchase: "Compra",
   errand: "Trámite",
+  trip: "Viaje",
   // Payment methods
   cash: "Efectivo",
   transfer: "Transferencia",
