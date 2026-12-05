@@ -12,7 +12,9 @@ import { QuotePrice } from "./components/QuotePrice";
 import { CreateErrandFormPanel } from "./createErrand/CreateErrandFormPanel";
 import { CreateErrandSuccess } from "./createErrand/CreateErrandSuccess";
 import { normalizePhone } from "../../validation/inputRules";
+import { t } from "../../i18n";
 import type { CreateErrandForm } from "./createErrand/types";
+import { ServiceCategorySelector } from "./createErrand/ServiceCategorySelector";
 
 const toRoutingCoordinates = (location: RouteLocation) => ({
   latitude: location.routableLatitude ?? location.latitude,
@@ -54,6 +56,13 @@ export const CreateErrand: React.FC = () => {
         [field]: event.target.value as CreateErrandForm[typeof field],
       }));
     };
+
+  const handleTypeChange = (type: CreateErrandForm["type"]) => {
+    setForm((previous) => ({
+      ...previous,
+      type,
+    }));
+  };
 
   useEffect(() => {
     let current = true;
@@ -260,6 +269,15 @@ export const CreateErrand: React.FC = () => {
     <div className="min-h-[calc(100dvh-128px)] w-full lg:min-h-[calc(100dvh-64px)]">
       <div className="w-full">
         <form onSubmit={handleSubmit} className="flex w-full flex-col gap-md">
+          <div className=" flex items-center justify-between gap-xs max-w-[720px] px-md pt-sm lg:px-0">
+            <span className=" bg-hairline-soft  rounded-md py-xxs px-xs text-nowrap font-body text-body-sm">
+              {t.user.serviceCategory}
+            </span>
+            <ServiceCategorySelector
+              value={form.type}
+              onChange={handleTypeChange}
+            />
+          </div>
           <div className="relative z-20 w-full">
             <RoutePickerMapbox
               value={route}
@@ -292,7 +310,6 @@ export const CreateErrand: React.FC = () => {
                 form={form}
                 error={error}
                 loading={loading}
-                onTypeChange={handleChange("type")}
                 onDescriptionChange={handleChange("description")}
                 onPassengerPhoneChange={handleChange("passenger_phone")}
                 onPaymentMethodChange={handleChange("payment_method")}

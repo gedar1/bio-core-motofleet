@@ -99,11 +99,14 @@ export const es = {
   // User pages
   user: {
     createErrandTitle: "Crear Favor",
+    serviceCategory: "Elige servicio",
+    send: "Enviar",
     type: "Tipo",
-    objectTransport: "Envío de Objetos",
+    objectTransport: "Envío",
     purchase: "Compra",
     errand: "Trámite",
     trip: "Viaje",
+    tripDescription: "A donde vas?",
     description: "Descripción (opcional)",
     passengerPhone: "Teléfono del pasajero",
     descPlaceholder: "Agrega detalles para el rider (opcional)",

@@ -8,7 +8,6 @@ type CreateErrandFormPanelProps = {
   readonly form: CreateErrandForm;
   readonly error: string | null;
   readonly loading: boolean;
-  readonly onTypeChange: ChangeEventHandler<HTMLSelectElement>;
   readonly onDescriptionChange: ChangeEventHandler<HTMLInputElement>;
   readonly onPassengerPhoneChange: ChangeEventHandler<HTMLInputElement>;
   readonly onPaymentMethodChange: ChangeEventHandler<HTMLSelectElement>;
@@ -18,7 +17,6 @@ export const CreateErrandFormPanel = ({
   form,
   error,
   loading,
-  onTypeChange,
   onDescriptionChange,
   onPassengerPhoneChange,
   onPaymentMethodChange,
@@ -27,18 +25,6 @@ export const CreateErrandFormPanel = ({
     <h3 className="font-body text-heading-5 text-ink">
       Completa los datos del favor
     </h3>
-
-    <div className="w-full">
-      <label className="mb-xxs block font-body text-body-sm-medium text-ink">
-        {t.user.type}
-      </label>
-      <select value={form.type} onChange={onTypeChange} className="input-field">
-        <option value="object_transport">{t.user.objectTransport}</option>
-        <option value="purchase">{t.user.purchase}</option>
-        <option value="errand">{t.user.errand}</option>
-        <option value="trip">{t.user.trip}</option>
-      </select>
-    </div>
 
     <Input
       {...inputRules.description}
