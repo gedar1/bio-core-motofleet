@@ -20,7 +20,12 @@ export type ErrandState =
   | "cancelado";
 
 /** Tipos de mandado */
-export type ErrandType = "transporte_objetos" | "compra" | "tramite";
+export type ErrandType =
+  | "transporte_objetos"
+  | "compra"
+  | "tramite"
+  | "viaje"
+  | "trip";
 
 /** Métodos de pago */
 export type PaymentMethod = "efectivo" | "transferencia";
@@ -79,7 +84,7 @@ export interface RouteCoordinates {
 }
 
 export interface QuoteErrandRequest extends RouteEstimateRequest {
-  type: "object_transport" | "purchase" | "errand";
+  type: "object_transport" | "purchase" | "errand" | "trip";
   /** Exact pins used by the server to apply municipal coverage rules. */
   originExact: RouteCoordinates;
   destinationExact: RouteCoordinates;

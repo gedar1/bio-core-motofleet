@@ -210,50 +210,56 @@ fetch('http://localhost:3000/api/motorcycles', {
 "
 ```
 
-### 2.10 Crear Regla de Tarifa (Admin)
+### 2.10 Crear o editar una regla de Viaje (Admin)
+
+La categoría persistida es `trip` y se muestra como **Viaje**. Usa los mismos campos de tarifa que las categorías existentes.
 
 ```bash
 node -e "
 const TOKEN = '<ADMIN_TOKEN>';
-fetch('http://localhost:3000/api/pricing-rules', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN },
-  body: JSON.stringify({
-    errandType: 'transporte_objetos',
-    baseFare: 5000,
-    perKmFare: 1500,
-    commissionPercent: 15
-  })
-}).then(r => r.json()).then(d => console.log(JSON.stringify(d, null, 2)))
+fetch('http://localhost:3000/api/pricing-rules', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN }, body: JSON.stringify({ errand_type: 'trip', base_rate: 5000, rate_per_km: 1500, inside_bello_flat_fare_cop: 10000, outside_minimum_fare_cop: 12000, commission_percentage: 15 }) }).then(r => r.json()).then(console.log)
 "
 ```
 
-### 2.11 Crear Mandado (User)
+Edita los valores con `PATCH /api/pricing-rules/<RULE_ID>`. La creación responde `201` y la edición `200`.
 
-```bash
-node -e "
-const TOKEN = '<USER_TOKEN>';
-fetch('http://localhost:3000/api/errands', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN },
-  body: JSON.stringify({
-    type: 'transporte_objetos',
-    originAddress: 'Centro Comercial Santafe',
-    originLat: 6.2518,
-    originLng: -75.5636,
-    destinationAddress: 'Parque Lleras',
-    destinationLat: 6.2088,
-    destinationLng: -75.5672,
-    description: 'Llevar paquete de documentos importantes al destino',
-    paymentMethod: 'efectivo'
-  })
-}).then(r => r.json()).then(d => console.log(JSON.stringify(d, null, 2)))
-"
+### 2.11 Crear un viaje (User)
+
+Solicita primero `POST /api/errands/quote` con `type: 'trip'`, conserva `quoteId` como `quote_id` y crea la solicitud con `passenger_phone`.
+
+```json
+{
+  "type": "trip",
+  "description": "Transporte de pasajero",
+  "origin_address": "Centro Comercial Santafe",
+  "origin_lat": 6.2518,
+  "origin_lng": -75.5636,
+  "destination_address": "Parque Lleras",
+  "destination_lat": 6.2088,
+  "destination_lng": -75.5672,
+  "payment_method": "cash",
+  "quote_id": "<QUOTE_ID>",
+  "passenger_phone": "3001234567"
+}
 ```
 
-**Esperado:** Status 201, mandado creado con tarifa calculada, status='requested'.
+La respuesta esperada es `201`, con `type: 'trip'`, el teléfono persistido y la tarifa calculada por la regla `trip`. Un viaje sin teléfono, vacío o con caracteres no numéricos responde `400` con `VALIDATION_ERROR`. El frontend muestra este campo solo para **Viaje**.
 
-### 2.12 Ver Mandados Disponibles (Rider)
+#### Registro de verificación de VIAJE
+
+- Evidencia manual recibida: `npm test` pasó con 11 archivos y 56 tests en 3.79 s.
+- Evidencia manual recibida: `npm run verify:migration:14.7` devolvió `{ "ok": true, "migration": "14.7", "idempotent": true }`.
+- Verificación ejecutada en SQLite con `foreign_keys=ON`: la migración 011 conservó una entrega existente, mantuvo una notificación pendiente, dejó `passenger_phone` en `NULL` y dejó la referencia de `notification_queue` apuntando a `errands`; `PRAGMA foreign_key_check` no reportó errores.
+- Smoke test de esquemas: regla `trip` y viaje con teléfono `3001234567` fueron aceptados; viaje sin teléfono y con `abc` fueron rechazados; entrega sin `passenger_phone` fue aceptada.
+- `npm run build` del backend pasó y `git diff --check` no reportó errores.
+- No fue posible ejecutar POST/PATCH reales de una regla `trip`, cotización/creación HTTP, asignación a rider ni la prueba UI porque este entorno no tenía un backend iniciado, usuarios/tokens de prueba ni `MAPBOX_SECRET_TOKEN`. Esos pasos quedan documentados para ejecución manual sin registrar secretos.
+- El typecheck y build del frontend quedaron bloqueados antes de compilar por la configuración preexistente `frontend/tsconfig.json:20`, que contiene `ignoreDeprecations: "6.0"`, valor inválido para el TypeScript instalado. Como comprobación alternativa, `npx tsc -p tsconfig.json --ignoreDeprecations 5.0 && npx tsc -p tsconfig.sw.json --ignoreDeprecations 5.0` pasó.
+
+### 2.12 Confirmar entrega existente (User)
+
+Crea una solicitud con `type: 'object_transport'` y omite `passenger_phone`; debe continuar respondiendo `201`. Las entregas no requieren ni muestran el teléfono del pasajero.
+
+### 2.13 Ver Mandados Disponibles (Rider)
 
 ```bash
 node -e "
@@ -264,7 +270,7 @@ fetch('http://localhost:3000/api/errands/available', {
 "
 ```
 
-### 2.13 Aceptar Mandado (Rider)
+### 2.14 Aceptar Mandado (Rider)
 
 ```bash
 node -e "
@@ -277,7 +283,7 @@ fetch('http://localhost:3000/api/errands/' + ERRAND_ID + '/accept', {
 "
 ```
 
-### 2.14 Flujo Completo del Mandado (Rider)
+### 2.15 Flujo Completo del Mandado (Rider)
 
 ```bash
 # Marcar recogido
@@ -301,7 +307,7 @@ fetch('http://localhost:3000/api/errands/' + ERRAND_ID + '/deliver', {
 "
 ```
 
-### 2.15 Acceso Denegado (User intenta acceder a admin)
+### 2.16 Acceso Denegado (User intenta acceder a admin)
 
 ```bash
 node -e "
@@ -314,7 +320,7 @@ fetch('http://localhost:3000/api/motorcycles', {
 
 **Esperado:** Status 403, `{ code: 'FORBIDDEN', message: 'Access denied' }`
 
-### 2.16 Métricas Admin
+### 2.17 Métricas Admin
 
 ```bash
 node -e "

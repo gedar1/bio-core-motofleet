@@ -105,6 +105,7 @@ export const CreatePricingRule: React.FC = () => {
               <option value="object_transport">Envío de objetos</option>
               <option value="purchase">Compra</option>
               <option value="errand">Trámite</option>
+              <option value="trip">Viaje</option>
             </select>
           </div>
           <Input
